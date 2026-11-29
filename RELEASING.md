@@ -23,5 +23,7 @@ The workflow publishes these files from the parent of the checkout directory:
 
 For a manual release of an already verified commit, run `npm run check`,
 `npm run package:source` and upload those three files with `gh release create`.
-Do not run this alongside the tag-triggered Release workflow for the same tag.
+Creating a release can also trigger the tag workflow. If a release already
+exists when the workflow reaches publication, it keeps the existing assets.
+Avoid running manual and automatic publication simultaneously for the same tag.
 Never include `node_modules`, test output, local projects or original user PDFs.
