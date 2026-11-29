@@ -23,13 +23,16 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:browser
       - run: npm run package:source
+      - name: Stage release archives
+        run: |
+          mkdir release-files
+          cp ../pdf-georeferencer-*.zip ../checksums-*.sha256 release-files/
       - uses: actions/upload-artifact@v7
         with:
           name: pdf-georeferencer
-          path: |
-            ../pdf-georeferencer-*.zip
-            ../checksums-*.sha256
+          path: release-files/
           if-no-files-found: error
+          compression-level: 0
       - uses: actions/upload-artifact@v7
         if: failure()
         with:
