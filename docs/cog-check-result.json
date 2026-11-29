@@ -1,0 +1,87 @@
+{
+  "time": "2026-11-29T09:56:05.036Z",
+  "results": [
+    {
+      "file": "test-results/cog-one.tif",
+      "method": "one",
+      "datumTransform": "czech",
+      "controlWgs84": [
+        14.508657446123866,
+        50.09165682871063
+      ],
+      "epsg": 3857,
+      "size": [
+        2059,
+        2600
+      ],
+      "compression": "Deflate",
+      "overviews": 3,
+      "gdalCogValidation": {
+        "warnings": [],
+        "errors": [],
+        "details": {
+          "ifd_offsets": {
+            "main": 8,
+            "overview_0": 208,
+            "overview_1": 376,
+            "overview_2": 544
+          },
+          "data_offsets": {
+            "main": 189203,
+            "overview_0": 33141,
+            "overview_1": 6285,
+            "overview_2": 1200
+          }
+        }
+      },
+      "wasmControlValues": [
+        0,
+        0,
+        0
+      ],
+      "transparentPreviewPixels": 51712,
+      "opaquePreviewPixels": 155648
+    },
+    {
+      "file": "test-results/cog-two.tif",
+      "method": "two",
+      "datumTransform": "regional",
+      "controlWgs84": [
+        14.508729243452331,
+        50.091730692103646
+      ],
+      "epsg": 3857,
+      "size": [
+        2600,
+        1964
+      ],
+      "compression": "Deflate",
+      "overviews": 3,
+      "gdalCogValidation": {
+        "warnings": [],
+        "errors": [],
+        "details": {
+          "ifd_offsets": {
+            "main": 8,
+            "overview_0": 208,
+            "overview_1": 376,
+            "overview_2": 544
+          },
+          "data_offsets": {
+            "main": 162588,
+            "overview_0": 28108,
+            "overview_1": 5831,
+            "overview_2": 1120
+          }
+        }
+      },
+      "wasmControlValues": [
+        0,
+        0,
+        0
+      ],
+      "transparentPreviewPixels": 22586,
+      "opaquePreviewPixels": 175558
+    }
+  ]
+}

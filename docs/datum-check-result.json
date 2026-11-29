@@ -1,0 +1,128 @@
+{
+  "time": "2026-11-29T09:56:03.068Z",
+  "epsg5239ProjDefinition": "PROJ string:\r\n+proj=pipeline\r\n  +step +proj=axisswap +order=2,1\r\n  +step +proj=unitconvert +xy_in=deg +xy_out=rad\r\n  +step +proj=push +v_3\r\n  +step +proj=cart +ellps=bessel\r\n  +step +proj=helmert +x=572.213 +y=85.334 +z=461.94 +rx=-4.9732 +ry=-1.529\r\n        +rz=-5.2484 +s=3.5378 +convention=coordinate_frame\r\n  +step +inv +proj=cart +ellps=WGS84\r\n  +step +proj=pop +v_3\r\n  +step +proj=unitconvert +xy_in=rad +xy_out=deg\r\n  +step +proj=axisswap +order=2,1",
+  "results": [
+    {
+      "file": "examples/situace-test-5513.pdf",
+      "crs": 5513,
+      "mode": "czech",
+      "wgs84FromEmbeddedWkt": {
+        "wgs84WithTowgs84Retained": [
+          14.5086574461239,
+          50.091656828713
+        ],
+        "defaultWgs84": [
+          14.5086574461239,
+          50.091656828713
+        ],
+        "defaultMatchesRequestedOperation": true
+      },
+      "gdalDatasetRetainsOperation": false
+    },
+    {
+      "file": "examples/situace-test-5514.pdf",
+      "crs": 5514,
+      "mode": "czech",
+      "wgs84FromEmbeddedWkt": {
+        "wgs84WithTowgs84Retained": [
+          14.5086574461239,
+          50.091656828713
+        ],
+        "defaultWgs84": [
+          14.5086574461239,
+          50.091656828713
+        ],
+        "defaultMatchesRequestedOperation": true
+      },
+      "gdalDatasetRetainsOperation": false
+    },
+    {
+      "file": "test-results/raster-one-5513.tif",
+      "crs": 5513,
+      "mode": "czech",
+      "geogTowgs84Key": true
+    },
+    {
+      "file": "test-results/raster-one-5513.zip",
+      "crs": 5513,
+      "mode": "czech",
+      "wgs84FromEmbeddedWkt": {
+        "wgs84WithTowgs84Retained": [
+          14.5086574461239,
+          50.091656828713
+        ],
+        "defaultWgs84": [
+          14.5086574461239,
+          50.091656828713
+        ],
+        "defaultMatchesRequestedOperation": true
+      }
+    },
+    {
+      "file": "test-results/raster-one-5514.tif",
+      "crs": 5514,
+      "mode": "czech",
+      "geogTowgs84Key": true
+    },
+    {
+      "file": "test-results/raster-one-5514.zip",
+      "crs": 5514,
+      "mode": "czech",
+      "wgs84FromEmbeddedWkt": {
+        "wgs84WithTowgs84Retained": [
+          14.5086574461239,
+          50.091656828713
+        ],
+        "defaultWgs84": [
+          14.5086574461239,
+          50.091656828713
+        ],
+        "defaultMatchesRequestedOperation": true
+      }
+    },
+    {
+      "file": "test-results/raster-two-5513.tif",
+      "crs": 5513,
+      "mode": "regional",
+      "geogTowgs84Key": true
+    },
+    {
+      "file": "test-results/raster-two-5513.zip",
+      "crs": 5513,
+      "mode": "regional",
+      "wgs84FromEmbeddedWkt": {
+        "wgs84WithTowgs84Retained": [
+          14.5087292434523,
+          50.091730692106
+        ],
+        "defaultWgs84": [
+          14.5086574461239,
+          50.091656828713
+        ],
+        "defaultMatchesRequestedOperation": false
+      }
+    },
+    {
+      "file": "test-results/raster-two-5514.tif",
+      "crs": 5514,
+      "mode": "regional",
+      "geogTowgs84Key": true
+    },
+    {
+      "file": "test-results/raster-two-5514.zip",
+      "crs": 5514,
+      "mode": "regional",
+      "wgs84FromEmbeddedWkt": {
+        "wgs84WithTowgs84Retained": [
+          14.5087292434523,
+          50.091730692106
+        ],
+        "defaultWgs84": [
+          14.5086574461239,
+          50.091656828713
+        ],
+        "defaultMatchesRequestedOperation": false
+      }
+    }
+  ]
+}

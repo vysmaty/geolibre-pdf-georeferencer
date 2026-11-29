@@ -1,0 +1,35 @@
+{
+  "pyhanko": "0.38.2",
+  "time": "2026-11-28T17:49:44.096043+00:00",
+  "offline": true,
+  "fixture": "Local synthetic PDF, self-signed test certificate; no persistent private key",
+  "original": {
+    "intact": true,
+    "valid": true,
+    "trusted_in_local_test": true
+  },
+  "modified_copy": {
+    "intact": false,
+    "valid_cms": true,
+    "bottom_line": false
+  },
+  "render": {
+    "identicalPngSha256": "d613b27460e155428d479c2c7afb2eebc8776540d39a736708ef0ce241be0e9c",
+    "renderer": "Poppler pdftoppm, 72 DPI",
+    "warnings": [
+      "Missing unused fallback fonts Symbol/ArialUnicode on this Windows build"
+    ]
+  },
+  "gdal": {
+    "driver": "PDF",
+    "epsg": 5514,
+    "geoTransform": [
+      -742021.1666667007,
+      0.1763888888881775,
+      0,
+      -1042746,
+      0,
+      -0.176388888885863
+    ]
+  }
+}

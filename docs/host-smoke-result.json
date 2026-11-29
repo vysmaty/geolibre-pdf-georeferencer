@@ -1,0 +1,49 @@
+{
+  "time": "2026-11-29T09:56:02.348Z",
+  "url": "https://web.geolibre.app/?lat=50.08939&lon=14.433842&zoom=17.22",
+  "version": "0.3.0",
+  "installZip": true,
+  "activate": true,
+  "openPdf": true,
+  "mapPreview": true,
+  "export": true,
+  "permanentLayers": 2,
+  "projectSave": true,
+  "projectReopenWithoutPdfPlugin": true,
+  "hostOpacity": true,
+  "hostReorder": true,
+  "basemapChange": true,
+  "hostRemove": true,
+  "cogExportAndWasmReimport": {
+    "type": "cog",
+    "bands": 3,
+    "bounds": [
+      14.432116225184474,
+      50.08799066823717,
+      14.435567936847166,
+      50.090789028683574
+    ],
+    "state": {
+      "mode": "rgb",
+      "bands": [
+        1,
+        2,
+        3
+      ],
+      "rescale": [
+        [
+          0,
+          1
+        ]
+      ],
+      "colormap": "gray",
+      "reversed": false,
+      "nodata": "auto",
+      "gamma": 1,
+      "stretch": "linear",
+      "minZoom": 0,
+      "maxZoom": 24
+    }
+  },
+  "saveMode": "browser download fallback"
+}

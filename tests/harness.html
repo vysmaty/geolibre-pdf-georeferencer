@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="cs"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PDF Georeferencer — local integration test</title>
+<link rel="stylesheet" href="/node_modules/maplibre-gl/dist/maplibre-gl.css"><link rel="stylesheet" href="/dist/style.css">
+<style>body{margin:0;font-family:system-ui;--foreground:222 25% 15%;--background:0 0% 100%;--border:215 16% 78%;--muted-foreground:215 15% 38%}header{height:44px;display:flex;align-items:center;gap:20px;padding:0 18px;border-bottom:1px solid #ccc}#map{position:fixed;inset:45px 440px 0 0;background:#e6ece8}aside{position:absolute;right:0;top:45px;width:440px;background:white}h1{font-size:15px;margin:14px 16px}#layers{position:fixed;left:12px;top:60px;background:white;padding:12px;font-size:13px;z-index:2}@media(max-width:600px){#map,#layers{display:none}aside{width:100%}header{font-size:12px;gap:10px}}</style></head>
+<body><header><b>GeoLibre API · integration harness</b><button id="deactivate">Deactivate</button><button id="activate">Activate</button></header><div id="map"></div><div id="layers">No preview</div><aside><h1>PDF Georeferencer</h1><div id="panel"></div></aside>
+<script type="module">
+import * as maplibregl from '/node_modules/maplibre-gl/dist/maplibre-gl.mjs';
+import plugin from '/dist/index.js';
+const map = new maplibregl.Map({container:'map',center:[14.43,50.09],zoom:16,style:{version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#e6ece8'}}]}});
+const registrations = new Map(); let renderCleanup; let panel;
+const api = {
+  getMap:()=>map, getMapCrs:()=>null, getLocale:()=> 'cs',
+  registerRightPanel:p=>{panel=p;return()=>{renderCleanup?.();document.querySelector('#panel').replaceChildren();panel=null}},
+  openRightPanel:()=>{if(!document.querySelector('.pg-workbench'))renderCleanup=panel.render(document.querySelector('#panel'))},
+  registerMenuContribution:()=>()=>{},
+  registerExternalNativeLayer:r=>{registrations.set(r.id,r);document.querySelector('#layers').textContent=r.name;
+    if(r.type==='image'&&!r.nativeLayerIds.length){map.addSource('source-'+r.id,r.source);map.addLayer({id:'layer-'+r.id+'-image',type:'raster',source:'source-'+r.id,paint:{'raster-opacity':r.opacity}})}},
+  unregisterExternalNativeLayer:id=>{registrations.delete(id);document.querySelector('#layers').textContent=Array.from(registrations.values()).map(r=>r.name).join(', ')||'No preview';
+    if(map.getLayer('layer-'+id+'-image'))map.removeLayer('layer-'+id+'-image');if(map.getSource('source-'+id))map.removeSource('source-'+id)},
+  saveBinaryFile:async(name,data,options)=>{const url=URL.createObjectURL(new Blob([data],{type:options?.mimeType}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return name},
+};
+window.testHost={map,api,registrations,plugin};
+map.on('load',()=>{plugin.activate(api);window.testHost.ready=true});
+document.querySelector('#deactivate').onclick=()=>plugin.deactivate(api);
+document.querySelector('#activate').onclick=()=>plugin.activate(api);
+</script></body></html>

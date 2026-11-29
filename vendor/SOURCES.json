@@ -1,0 +1,41 @@
+{
+  "repository": "https://github.com/opengeos/GeoLibre",
+  "commit": "79cc463af70049184fb8b686a673dfc9814aba96",
+  "files": [
+    {
+      "local": "vendor/geolibre-api.d.ts",
+      "upstream": "packages/plugins/src/types.ts",
+      "sha256": "0e63175df6a829bf53d94afd7c91e540b777998d1d7ff265b2acb872e6b8570f"
+    },
+    {
+      "local": "vendor/host/types.d.ts",
+      "upstream": "packages/plugins/src/types.ts",
+      "sha256": "0e63175df6a829bf53d94afd7c91e540b777998d1d7ff265b2acb872e6b8570f"
+    },
+    {
+      "local": "vendor/mercator-warp.ts",
+      "upstream": "apps/geolibre-desktop/src/lib/geopdf/warp.ts",
+      "sha256": "1972ba291806ff1e4c4e2f36f3884ac06df4371fe561c25bafe9137b290337d7"
+    },
+    {
+      "local": "vendor/host/plugin-archive-unpack.ts",
+      "upstream": "apps/geolibre-desktop/src/lib/plugin-archive-unpack.ts",
+      "sha256": "ae18f882d51f815a5259e06363663d2606bec665e376173055422957618b929c"
+    },
+    {
+      "local": "vendor/host/pdf-objects.ts",
+      "upstream": "apps/geolibre-desktop/src/lib/geopdf/pdf-objects.ts",
+      "sha256": "01cd0b483f178ccc846681c24b15d7ac68cb3e74ab3219e0a4e245a8682f2b79"
+    },
+    {
+      "local": "vendor/host/georef.ts",
+      "upstream": "apps/geolibre-desktop/src/lib/geopdf/georef.ts",
+      "sha256": "4b3cdd1b0c9b2201848cc4d9cda6a1ded31b79f8190568e7e2b4deb98bda92a6"
+    },
+    {
+      "local": "vendor/GeoLibre-LICENSE",
+      "upstream": "LICENSE",
+      "sha256": "8c1ec2eadbee4b5a632b49679a177e02ed980079435a73449045aca3f2e7651e"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "name": "geolibre-pdf-georeferencer",
+  "version": "0.3.0",
+  "private": true,
+  "description": "Local S-JTSK PDF georeferencing for GeoLibre, permanent layers and GeoPDF/COG/GeoTIFF/PNG exports.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vysmaty/geolibre-pdf-georeferencer.git"
+  },
+  "homepage": "https://github.com/vysmaty/geolibre-pdf-georeferencer#readme",
+  "bugs": {
+    "url": "https://github.com/vysmaty/geolibre-pdf-georeferencer/issues"
+  },
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src tests scripts",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "test:browser": "playwright test",
+    "check": "npm run lint && npm run typecheck && npm run build && node scripts/package.mjs && npm test",
+    "examples": "node --import tsx scripts/examples.ts",
+    "test:host": "node scripts/host-smoke.mjs",
+    "package:source": "node scripts/package-source.mjs",
+    "test:gdal": "node scripts/native-check.mjs && node scripts/raster-check.mjs && node scripts/datum-check.mjs && node scripts/cog-check.mjs"
+  },
+  "dependencies": {
+    "fflate": "0.8.3",
+    "geolibre-wasm": "1.8.4",
+    "geotiff": "3.0.5",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438",
+    "proj4": "2.23.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "@types/geojson": "7946.0.16",
+    "@types/node": "^26.0.0",
+    "cog-tiler-wasm": "0.6.0",
+    "esbuild": "^0.28.0",
+    "eslint": "^10.0.0",
+    "maplibre-gl": "6.16.0",
+    "tsx": "^4.23.0",
+    "typescript": "^6.0.0",
+    "typescript-eslint": "^8.72.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,36 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26'
+          cache: npm
+      - name: Check version tag
+        run: node --input-type=module -e "import fs from 'node:fs'; const v = JSON.parse(fs.readFileSync('plugin.json', 'utf8')).version; if (process.env.GITHUB_REF_NAME !== 'v' + v) throw new Error('Tag and plugin version differ');"
+      - run: npm ci
+      - run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+      - run: npm run package:source
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" ../pdf-georeferencer-*.zip ../checksums-*.sha256 --verify-tag --title "PDF Georeferencer $GITHUB_REF_NAME" --notes-file CHANGELOG.md
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: release-test-failures
+          path: test-results/
+          if-no-files-found: ignore

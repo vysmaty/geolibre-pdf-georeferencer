@@ -1,0 +1,6 @@
+{
+  "id": "pdf-georeferencer", "name": "PDF Georeferencer", "version": "0.3.0",
+  "description": "Local S-JTSK PDF georeferencing, permanent image layers, GeoTIFF/PNG and vector-preserving GeoPDF export.",
+  "entry": "index.js", "style": "style.css", "engines": ["maplibre"],
+  "minGeoLibreVersion": "3.9.0", "capabilities": ["ui", "mapWrite"]
+}

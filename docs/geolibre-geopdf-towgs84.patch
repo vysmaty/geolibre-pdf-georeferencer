@@ -1,0 +1,118 @@
+diff --git a/apps/geolibre-desktop/src/lib/geopdf/crs.ts b/apps/geolibre-desktop/src/lib/geopdf/crs.ts
+index 7ec06c6..b47f12a 100644
+--- a/apps/geolibre-desktop/src/lib/geopdf/crs.ts
++++ b/apps/geolibre-desktop/src/lib/geopdf/crs.ts
+@@ -34,11 +34,10 @@ interface ParsedProj {
+ type ProjFactory = (definition: string) => ParsedProj;
+ 
+ /**
+- * A longitude/latitude projection on a CRS's own datum: proj4 applies no
+- * datum shift between two projections that share one datum object, so
+- * converting from it reads GPTS on the CRS's datum rather than on WGS 84. The
+- * datum (and prime meridian) is shared rather than rebuilt from parameters,
+- * so it works for a PROJ string and a WKT alike.
++ * A longitude/latitude projection on the CRS's ellipsoid, without a datum
++ * shift. The native projection pair shares this shift-free datum: sharing a
++ * seven-parameter datum would still trigger proj4's WGS84 pivot workaround
++ * and introduce a small round-trip error while reading native GPTS.
+  *
+  * Args:
+  *   parsed: The CRS as parsed by `proj4.Proj`.
+@@ -51,7 +50,6 @@ export function datumGeographicProj(parsed: ParsedProj, makeProj: ProjFactory):
+   const { a, b } = parsed;
+   if (!(typeof a === "number" && a > 0) || !(typeof b === "number" && b > 0)) return null;
+   const geographic = makeProj(`+proj=longlat +a=${a} +b=${b} +no_defs`);
+-  if (parsed.datum) geographic.datum = parsed.datum;
+   // proj4 applies the prime meridian apart from the datum: GPTS longitudes on
+   // a Paris-meridian CRS are counted from Paris.
+   if (parsed.from_greenwich) geographic.from_greenwich = parsed.from_greenwich;
+@@ -60,7 +58,8 @@ export function datumGeographicProj(parsed: ParsedProj, makeProj: ProjFactory):
+ 
+ /**
+  * Build the converters for a viewport CRS: its EPSG code through the bundled
+- * EPSG tables, else its WKT through proj4.
++ * EPSG tables, else its WKT through proj4. An explicit TOWGS84 in the file
++ * takes priority so an EPSG lookup cannot silently replace its datum shift.
+  *
+  * Args:
+  *   crs: The viewport's `/GCS`.
+@@ -75,15 +74,15 @@ export async function geoPdfCrsConverters(
+   resolveEpsg: (code: number) => Promise<string | null>,
+   proj4: typeof proj4Type,
+ ): Promise<GeoPdfCrsConverters | null> {
+-  const candidates: { label: string; definition: string }[] = [];
+-  if (crs.epsg !== null) {
+-    const definition = await resolveEpsg(crs.epsg);
+-    if (definition) candidates.push({ label: `EPSG:${crs.epsg}`, definition });
+-  }
+-  if (crs.wkt)
+-    candidates.push({ label: crs.epsg !== null ? `EPSG:${crs.epsg}` : "WKT", definition: crs.wkt });
+-  for (const { label, definition } of candidates) {
++  const wktFirst = /\bTOWGS84\s*[\[(]/i.test(crs.wkt ?? "");
++  const candidates = wktFirst ? ["wkt", "epsg"] : ["epsg", "wkt"];
++  for (const candidate of candidates) {
+     try {
++      const definition = candidate === "wkt"
++        ? crs.wkt
++        : crs.epsg !== null ? await resolveEpsg(crs.epsg) : null;
++      if (!definition) continue;
++      const label = crs.epsg !== null ? `EPSG:${crs.epsg}` : "WKT";
+       const toWgs84 = proj4(definition);
+       const makeProj = (proj4 as unknown as { Proj: ProjFactory }).Proj;
+       const parsed = makeProj(definition);
+@@ -92,6 +91,9 @@ export async function geoPdfCrsConverters(
+       // reading them as WGS 84 could shift the map silently: try the next
+       // description of the CRS instead.
+       if (!geographic) continue;
++      // GPTS are already on the CRS's datum. Keep Helmert/grid shifts only in
++      // toWgs84, not in the native latitude/longitude-to-projection pair.
++      parsed.datum = geographic.datum;
+       // proj4 accepts parsed projection objects as well as definitions.
+       const fromDatum = proj4(geographic as unknown as string, parsed as unknown as string);
+       return {
+diff --git a/tests/geopdf-import.test.ts b/tests/geopdf-import.test.ts
+index 62135f9..cebbccb 100644
+--- a/tests/geopdf-import.test.ts
++++ b/tests/geopdf-import.test.ts
+@@ -346,6 +346,41 @@ describe("geoPdfCrsConverters", () => {
+       null,
+     );
+   });
++
++  it("honors embedded TOWGS84 before an EPSG default without shifting native GPTS", async () => {
++    const wkt = 'PROJCS["S-JTSK / Krovak East North",GEOGCS["S-JTSK",' +
++      'DATUM["S_JTSK",SPHEROID["Bessel 1841",6377397.155,299.1528128],' +
++      'TOWGS84[572.213,85.334,461.94,4.9732,1.529,5.2484,3.5378]],' +
++      'PRIMEM["Greenwich",0],UNIT["degree",0.0174532925199433]],' +
++      'PROJECTION["Krovak"],PARAMETER["latitude_of_center",49.5],' +
++      'PARAMETER["longitude_of_center",24.8333333333333],PARAMETER["azimuth",30.2881397527778],' +
++      'PARAMETER["pseudo_standard_parallel_1",78.5],PARAMETER["scale_factor",0.9999],' +
++      'PARAMETER["false_easting",0],PARAMETER["false_northing",0],UNIT["metre",1],AUTHORITY["EPSG","5514"]]';
++    let lookups = 0;
++    const c = await geoPdfCrsConverters({ geographic: false, epsg: 5514, wkt }, async () => {
++      lookups++;
++      throw new Error("A valid explicit operation must not need an EPSG lookup");
++    }, proj4);
++    assert.ok(c);
++    assert.equal(lookups, 0);
++    const native = proj4("+proj=longlat +ellps=bessel", "+proj=krovak +lat_0=49.5 +lon_0=24.8333333333333 +alpha=30.2881397527778 +k=0.9999 +ellps=bessel +units=m");
++    const [lon, lat] = native.inverse([-736550, -1043400]);
++    const [x, y] = c.latLonToCrs(lat, lon);
++    assert.ok(Math.hypot(x + 736550, y + 1043400) < 0.001);
++    const [lng, latitude] = c.crsToWgs84(x, y);
++    // Independent PROJ reference using EPSG:5239 coordinate-frame convention.
++    assert.ok(Math.abs(lng - 14.508657446123866) < 1e-9);
++    assert.ok(Math.abs(latitude - 50.09165682871063) < 1e-9);
++  });
++
++  it("falls back to EPSG when an explicit WKT is malformed", async () => {
++    const c = await geoPdfCrsConverters(
++      { geographic: false, epsg: 27700, wkt: "PROJCS[broken,TOWGS84[1,2,3]]" },
++      async () => OSGB, proj4,
++    );
++    assert.ok(c);
++    assert.ok(c.crsToWgs84(530000, 180000).every(Number.isFinite));
++  });
+ });
+ 
+ describe("isPdfFileName", () => {

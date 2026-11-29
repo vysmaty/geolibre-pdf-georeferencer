@@ -1,0 +1,70 @@
+{
+  "gdal": "GDAL 3.13.3 \"Iowa City\", released 2026/08/13",
+  "time": "2026-11-29T09:55:52.255Z",
+  "results": [
+    {
+      "file": "examples/situace-test-5513.pdf",
+      "rawX": 60,
+      "rawY": 120,
+      "errorMeters": 2.5619055706009426e-7
+    },
+    {
+      "file": "examples/situace-test-5513.pdf",
+      "rawX": 480,
+      "rawY": 700,
+      "errorMeters": 2.5866774586786953e-7
+    },
+    {
+      "file": "examples/situace-test-5513.pdf",
+      "rawX": 300,
+      "rawY": 400,
+      "errorMeters": 2.573622353414807e-7
+    },
+    {
+      "file": "examples/situace-test-5514.pdf",
+      "rawX": 60,
+      "rawY": 120,
+      "errorMeters": 2.5619055706009426e-7
+    },
+    {
+      "file": "examples/situace-test-5514.pdf",
+      "rawX": 480,
+      "rawY": 700,
+      "errorMeters": 2.5866774586786953e-7
+    },
+    {
+      "file": "examples/situace-test-5514.pdf",
+      "rawX": 300,
+      "rawY": 400,
+      "errorMeters": 2.573622353414807e-7
+    },
+    {
+      "file": "examples/situace-rotated-georef.pdf",
+      "anchorErrorMeters": 2.5579953791125574e-7
+    },
+    {
+      "appearance": "plain",
+      "page": 1,
+      "identicalRenderedPngSha256": "d613b27460e155428d479c2c7afb2eebc8776540d39a736708ef0ce241be0e9c"
+    },
+    {
+      "appearance": "plain",
+      "page": 2,
+      "identicalRenderedPngSha256": "14584ada40a34d7c95293f5b82167824fefa48ab338ac7cfe8bb0998c02de562"
+    },
+    {
+      "appearance": "rotated",
+      "page": 1,
+      "identicalRenderedPngSha256": "3e87228ed478882bb685571baec1bb23c9cc14d6d7758d122d4063185047ef7a"
+    },
+    {
+      "appearance": "rotated",
+      "page": 2,
+      "identicalRenderedPngSha256": "14584ada40a34d7c95293f5b82167824fefa48ab338ac7cfe8bb0998c02de562"
+    }
+  ],
+  "renderWarnings": [
+    "Syntax Error: No display font for 'Symbol'",
+    "Syntax Error: No display font for 'ArialUnicode'"
+  ]
+}
