@@ -1,6 +1,6 @@
 {
   "name": "geolibre-pdf-georeferencer",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "Local S-JTSK PDF georeferencing for GeoLibre, permanent layers and GeoPDF/COG/GeoTIFF/PNG exports.",
   "license": "MIT",
@@ -40,6 +40,7 @@
     "cog-tiler-wasm": "0.6.0",
     "esbuild": "^0.28.0",
     "eslint": "^10.0.0",
+    "geotiff-geokeys-to-proj4": "2026.11.15",
     "maplibre-gl": "6.16.0",
     "tsx": "^4.23.0",
     "typescript": "^6.0.0",

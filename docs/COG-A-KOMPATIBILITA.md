@@ -4,7 +4,7 @@ Pro přímé načtení rastrového exportu v GeoLibre zvolte **COG pro GeoLibre 
 
 COG je stále standardní GeoTIFF s příponou `.tif`. Tento výstup má dlaždice 512 × 512 px, přehledové úrovně a bezeztrátovou kompresi DEFLATE. Je v mapové projekci EPSG:3857, pravidelná mřížka má sever nahoře. Otočení výkresu je promítnuto do obrazových dat. Vybraný český/regionální převod do WGS84 se použije při přepočtu, takže čtečka nemusí následně rozhodovat o datu S-JTSK. Měřítko mapové projekce se liší od pozemních metrů; není to výstup v EPSG:5514.
 
-Pokud potřebujete původní S-JTSK, nadále zvolte **GeoTIFF — S-JTSK (.tif)**, PNG nebo GeoPDF. Tyto varianty respektují nastavený EPSG:5514/5513. Běžný GeoTIFF s otočenou maticí zůstává určený čtečkám, které ji podporují; není přímou variantou pro zde ověřený WASM engine GeoLibre.
+Pokud potřebujete původní S-JTSK, nadále zvolte **GeoTIFF — S-JTSK (.tif)**, PNG nebo GeoPDF. Tyto varianty používají EPSG:5514. Běžný GeoTIFF s otočenou maticí zůstává určený čtečkám, které ji podporují; není přímou variantou pro zde ověřený WASM engine GeoLibre.
 
 ## Co způsobovalo problém
 

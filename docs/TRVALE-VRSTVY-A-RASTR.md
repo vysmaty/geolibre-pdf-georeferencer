@@ -9,7 +9,7 @@ Pracovní náhled se po přidání trvalé vrstvy odstraní. Změna PDF, stránk
 - **GeoTIFF**: jediný soubor `.tif` obsahuje obraz a souřadnicový systém.
 - **PNG + georeference**: ZIP s `.png`, `.pgw`, `.prj` a `.png.aux.xml`. ZIP rozbalte a všechny čtyři soubory ponechte vedle sebe, se stejným základním názvem. World file určuje polohu a otočení, PRJ definuje souřadnicový systém a AUX.XML zpřístupní CRS také čtečkám používajícím GDAL.
 
-Název exportu obsahuje číslo stránky a EPSG. Vybraný systém exportu určuje EPSG:5514 (E, N) nebo EPSG:5513 (X na jih, Y na západ); vstupní geodetický/CAD zápis je na něm nezávislý. Oba exporty používají původní S-JTSK transformaci a původní rastrovou stránku, nikoli obrázek přepočtený pro WGS84 podklad. Krytí nastavené pro mapu se do souboru nezapéká. Otočení je zachováno v úplné transformační matici a world file správně popisuje středy pixelů.
+Název exportu obsahuje číslo stránky a EPSG. Nativní export má vždy EPSG:5514 (E, N); vstupní geodetický/CAD zápis je na něm nezávislý. Oba exporty používají původní S-JTSK transformaci a původní rastrovou stránku, nikoli obrázek přepočtený pro WGS84 podklad. Krytí nastavené pro mapu se do souboru nezapéká. Otočení je zachováno v úplné transformační matici a world file správně popisuje středy pixelů.
 
 Kvalita odpovídá současné rasterizaci stránky: nejvýše 2600 px na delší straně, bez umělého zvětšování. GeoTIFF je nekomprimovaný RGBA, takže může být výrazně větší než PNG. Pro původní vektory a text použijte nadále GeoPDF. Trvalá mapová vrstva používá stejný převod do mapy a stejná omezení přesnosti jako pracovní náhled.
 

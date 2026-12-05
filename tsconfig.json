@@ -4,7 +4,10 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"], "strict": true,
     "skipLibCheck": true, "noEmit": true, "esModuleInterop": true,
     "allowImportingTsExtensions": true, "types": ["node"],
-    "paths": { "@geolibre/plugins": ["./vendor/geolibre-api.d.ts"] }
+    "paths": {
+      "@geolibre/plugins": ["./vendor/geolibre-api.d.ts"],
+      "@geolibre/core": ["./vendor/host/upstream-datum-shift.ts"]
+    }
   },
   "include": ["src", "tests", "playwright.config.ts"]
 }

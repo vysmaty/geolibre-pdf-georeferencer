@@ -32,8 +32,8 @@ export function datumLatLon(en: Point): Point {
   return [lat, lon];
 }
 
-export function wkt(crs: 5513 | 5514, datumTransform: MapDatumTransform = 'czech'): string {
-  return 'PROJCS["S-JTSK / Krovak' + (crs === 5514 ? ' East North' : '') + '",' +
+export function wkt(datumTransform: MapDatumTransform = 'czech'): string {
+  return 'PROJCS["S-JTSK / Krovak East North",' +
     'GEOGCS["S-JTSK",DATUM["System_of_the_Unified_Trigonometrical_Cadastral_Network",' +
     'SPHEROID["Bessel 1841",6377397.155,299.1528128],TOWGS84[' + TOWGS84[datumTransform].join(',') + ']],PRIMEM["Greenwich",0],' +
     'UNIT["degree",0.0174532925199433],AUTHORITY["EPSG","4156"]],' +
@@ -41,6 +41,6 @@ export function wkt(crs: 5513 | 5514, datumTransform: MapDatumTransform = 'czech
     'PARAMETER["longitude_of_center",24.8333333333333],PARAMETER["azimuth",30.2881397527778],' +
     'PARAMETER["pseudo_standard_parallel_1",78.5],PARAMETER["scale_factor",0.9999],' +
     'PARAMETER["false_easting",0],PARAMETER["false_northing",0],UNIT["metre",1],' +
-    (crs === 5514 ? 'AXIS["Easting",EAST],AXIS["Northing",NORTH],' : 'AXIS["Southing",SOUTH],AXIS["Westing",WEST],') +
-    'AUTHORITY["EPSG","' + crs + '"]]';
+    'AXIS["Easting",EAST],AXIS["Northing",NORTH],' +
+    'AUTHORITY["EPSG","5514"]]';
 }

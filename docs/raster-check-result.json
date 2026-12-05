@@ -1,42 +1,6 @@
 {
-  "time": "2026-11-29T09:55:57.675Z",
+  "time": "2026-12-05T18:10:40.531Z",
   "results": [
-    {
-      "file": "test-results/raster-one-5513.tif",
-      "method": "one",
-      "crs": 5513,
-      "format": "tif",
-      "datumTransform": "czech",
-      "width": 1885,
-      "height": 2600,
-      "displayWidth": 1160,
-      "displayHeight": 1600,
-      "maxErrorMeters": 1.6831996978929882e-7,
-      "pixelChecksums": [
-        36010,
-        39346,
-        45661
-      ],
-      "epsg": 5513
-    },
-    {
-      "file": "test-results/raster-one-5513.zip",
-      "method": "one",
-      "crs": 5513,
-      "format": "png",
-      "datumTransform": "czech",
-      "width": 1885,
-      "height": 2600,
-      "displayWidth": 1160,
-      "displayHeight": 1600,
-      "maxErrorMeters": 1.683999036484357e-7,
-      "pixelChecksums": [
-        36010,
-        39346,
-        45661
-      ],
-      "epsg": 5513
-    },
     {
       "file": "test-results/raster-one-5514.tif",
       "method": "one",
@@ -72,42 +36,6 @@
         45661
       ],
       "epsg": 5514
-    },
-    {
-      "file": "test-results/raster-two-5513.tif",
-      "method": "two",
-      "crs": 5513,
-      "format": "tif",
-      "datumTransform": "regional",
-      "width": 2600,
-      "height": 1885,
-      "displayWidth": 1600,
-      "displayHeight": 1160,
-      "maxErrorMeters": 1.4252967992101873e-7,
-      "pixelChecksums": [
-        34892,
-        49422,
-        12794
-      ],
-      "epsg": 5513
-    },
-    {
-      "file": "test-results/raster-two-5513.zip",
-      "method": "two",
-      "crs": 5513,
-      "format": "png",
-      "datumTransform": "regional",
-      "width": 2600,
-      "height": 1885,
-      "displayWidth": 1600,
-      "displayHeight": 1160,
-      "maxErrorMeters": 1.4256243316385483e-7,
-      "pixelChecksums": [
-        34892,
-        49422,
-        12794
-      ],
-      "epsg": 5513
     },
     {
       "file": "test-results/raster-two-5514.tif",

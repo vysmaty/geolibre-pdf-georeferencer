@@ -21,7 +21,7 @@ function run(command, args, input) {
 const results = [];
 function checkWkt(text, crs, mode) {
   assert.deepEqual(text.match(/TOWGS84\[([^\]]+)\]/)[1].split(',').map(Number), parameters[mode]);
-  const sourcePoint = crs === 5513 ? [1043400, 736550] : [-736550, -1043400];
+  const sourcePoint = [-736550, -1043400];
   const input = sourcePoint.join(' ') + '\n';
   // GDAL can strip TOWGS84 and replace an equivalent authority-coded CRS.
   // Test its documented explicit-definition mode; record defaults separately.
@@ -34,18 +34,17 @@ function checkWkt(text, crs, mode) {
   return { wgs84WithTowgs84Retained: actual, defaultWgs84: automatic,
     defaultMatchesRequestedOperation: automatic.every((value, i) => Math.abs(value - expected[i]) < 1e-8) };
 }
-for (const crs of [5513, 5514]) {
-  const file = `examples/situace-test-${crs}.pdf`;
-  const pdf = await PDFDocument.load(await readFile(resolve(root, file)));
-  const gcs = pdf.getPage(0).node.lookup(PDFName.of('VP'), PDFArray).lookup(0, PDFDict)
-    .lookup(PDFName.of('Measure'), PDFDict).lookup(PDFName.of('GCS'), PDFDict);
-  assert.equal(gcs.lookup(PDFName.of('EPSG')).asNumber(), crs);
-  const text = gcs.lookup(PDFName.of('WKT')).decodeText();
-  const wgs84 = checkWkt(text, crs, 'czech');
-  const info = JSON.parse(run('gdalinfo', ['-json', file]));
-  results.push({ file, crs, mode: 'czech', wgs84FromEmbeddedWkt: wgs84,
-    gdalDatasetRetainsOperation: /BOUNDCRS|TOWGS84/.test(info.coordinateSystem.wkt) });
-}
+const crs = 5514;
+const file = `examples/situace-test-${crs}.pdf`;
+const pdf = await PDFDocument.load(await readFile(resolve(root, file)));
+const gcs = pdf.getPage(0).node.lookup(PDFName.of('VP'), PDFArray).lookup(0, PDFDict)
+  .lookup(PDFName.of('Measure'), PDFDict).lookup(PDFName.of('GCS'), PDFDict);
+assert.equal(gcs.lookup(PDFName.of('EPSG')).asNumber(), crs);
+const text = gcs.lookup(PDFName.of('WKT')).decodeText();
+const wgs84 = checkWkt(text, crs, 'czech');
+const info = JSON.parse(run('gdalinfo', ['-json', file]));
+results.push({ file, crs, mode: 'czech', wgs84FromEmbeddedWkt: wgs84,
+  gdalDatasetRetainsOperation: /BOUNDCRS|TOWGS84/.test(info.coordinateSystem.wkt) });
 for (const c of JSON.parse(await readFile(resolve(root, 'test-results/raster-cases.json'), 'utf8'))) {
   const bytes = await readFile(resolve(root, c.file));
   if (c.format === 'tif') {
@@ -61,7 +60,7 @@ for (const c of JSON.parse(await readFile(resolve(root, 'test-results/raster-cas
     results.push({ file: c.file, crs: c.crs, mode: c.datumTransform, wgs84FromEmbeddedWkt: wgs84 });
   }
 }
-assert.equal(results.length, 10);
+assert.equal(results.length, 5);
 await writeFile(resolve(root, 'docs/datum-check-result.json'), JSON.stringify({ time: new Date().toISOString(),
   epsg5239ProjDefinition: run('projinfo', ['-k', 'operation', 'EPSG:5239', '-o', 'PROJ']).trim(), results }, null, 2));
-console.log('PASS: 10 embedded datum definitions, GDAL WKT transforms, unchanged CRS codes; PDF reader precedence recorded explicitly.');
+console.log('PASS: 5 embedded datum definitions, GDAL WKT transforms, unchanged CRS codes; PDF reader precedence recorded explicitly.');

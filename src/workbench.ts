@@ -9,7 +9,7 @@ import { geoTiff, pngBundle, rasterTransform } from './raster';
 import { cogGrid, encodeCog } from './cog';
 import { wasm as cogWasm } from 'cog-assets';
 import { extractSnapPoints, nearestSnap } from './snap';
-import { onePoint, parameters, parseNumber, toEN, twoPoints, type Crs, type Notation, type Point, type Similarity } from './transform';
+import { onePoint, parameters, parseNumber, toEN, twoPoints, type Notation, type Point, type Similarity } from './transform';
 
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, className?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
@@ -53,9 +53,9 @@ export class Workbench {
   private pageSelect = select([]);
   private method = select([]);
   private notation = select([]);
-  private crs = select([['5514', 'EPSG:5514 — Krovak East North'], ['5513', 'EPSG:5513 — Krovak']]);
   private mapDatum = select([]);
   private precisionNote = el('p', undefined, 'pg-note');
+  private geoPdfNote = el('p', undefined, 'pg-note pg-geopdf-note');
   private signatureBox = el('div', undefined, 'pg-signature-box');
   private signatureDetected = false;
   private scale = input('500');
@@ -112,12 +112,13 @@ export class Workbench {
     this.notation = select([['survey', t.survey], ['cad', t.cad]], oldNotation);
     field(this.root, t.method, this.method);
     field(this.root, t.notation, this.notation);
-    field(this.root, t.crs, this.crs);
+    this.root.append(el('p', t.crs, 'pg-help'));
     this.mapDatum = select([['czech', t.czechDatum], ['regional', t.regionalDatum]], this.mapDatum.value || 'czech');
     field(this.root, t.mapDatum, this.mapDatum);
     this.precisionNote.textContent = this.mapDatum.value === 'czech' ? t.precision : t.precisionRegional;
     this.mapDatum.onchange = () => {
       this.precisionNote.textContent = this.mapDatum.value === 'czech' ? t.precision : t.precisionRegional;
+      this.geoPdfNote.hidden = this.mapDatum.value !== 'regional';
       removePreview(this.app); this.message(t.refreshPreview);
     };
     this.method.onchange = () => this.updateMethod();
@@ -183,7 +184,7 @@ export class Workbench {
       const transform = this.transform();
       let data: Uint8Array;
       try {
-        data = await exportGeoPdf(this.bytes!, this.index, geometry(this.page!), transform, Number(this.crs.value) as Crs,
+        data = await exportGeoPdf(this.bytes!, this.index, geometry(this.page!), transform,
           { allowInvalidatedSignatures: modifiedCopy, mapDatumTransform: this.mapDatum.value as MapDatumTransform });
       } catch (error) {
         if (error instanceof SignedPdfError) {
@@ -203,17 +204,20 @@ export class Workbench {
     this.signatureBox.replaceChildren(el('p', t.signatureWarning, 'pg-note'), saveCopy);
     const remove = el('button', t.remove, 'pg-subtle'); remove.type = 'button';
     remove.onclick = () => { removePreview(this.app); this.message(t.removed); };
-    this.root.append(show, keep, el('p', t.keepHelp, 'pg-help'), remove, save, this.signatureBox);
+    this.geoPdfNote.textContent = t.geoPdfRegional;
+    this.geoPdfNote.hidden = this.mapDatum.value !== 'regional';
+    this.geoPdfNote.setAttribute('aria-live', 'polite');
+    this.root.append(show, keep, el('p', t.keepHelp, 'pg-help'), remove, this.geoPdfNote, save, this.signatureBox);
     field(this.root, t.rasterFormat, this.rasterFormat);
     this.rasterFormat.options[0].textContent = t.cogFormat;
     this.rasterFormat.options[2].textContent = t.pngFormat;
     const raster = el('button', t.exportRaster); raster.type = 'button';
     raster.onclick = () => void this.run(async () => {
-      const transform = this.transform(), canvas = this.canvas!, crs = Number(this.crs.value) as Crs;
+      const transform = this.transform(), canvas = this.canvas!;
       const view = this.page!.getViewport({ scale: 1 });
-      const gt = rasterTransform(canvas.width, canvas.height, view.width, view.height, transform, crs);
+      const gt = rasterTransform(canvas.width, canvas.height, view.width, view.height, transform);
       const cog = this.rasterFormat.value === 'cog';
-      const basename = `${this.filename.replace(/\.pdf$/i, '')}-p${this.index + 1}-EPSG${cog ? '3857-cog' : crs}`;
+      const basename = `${this.filename.replace(/\.pdf$/i, '')}-p${this.index + 1}-EPSG${cog ? '3857-cog' : '5514'}`;
       const tiff = this.rasterFormat.value !== 'png';
       let data: Uint8Array;
       if (cog) {
@@ -222,11 +226,11 @@ export class Workbench {
         data = await encodeCog(grid, Uint8Array.from(atob(cogWasm), c => c.charCodeAt(0)));
       } else if (tiff) {
         data = geoTiff(canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height).data,
-          canvas.width, canvas.height, gt, crs, this.mapDatum.value as MapDatumTransform);
+          canvas.width, canvas.height, gt, this.mapDatum.value as MapDatumTransform);
       } else {
         const blob = await new Promise<Blob>((resolve, reject) => canvas.toBlob(
           value => value ? resolve(value) : reject(new Error(t.pngFailed)), 'image/png'));
-        data = pngBundle(new Uint8Array(await blob.arrayBuffer()), basename, gt, crs, this.mapDatum.value as MapDatumTransform);
+        data = pngBundle(new Uint8Array(await blob.arrayBuffer()), basename, gt, this.mapDatum.value as MapDatumTransform);
       }
       if (!this.alive) return;
       const result = await this.app.saveBinaryFile!(`${basename}.${tiff ? 'tif' : 'zip'}`, data,

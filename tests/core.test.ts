@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { apply, enToCrs, inverse, METERS_PER_POINT, onePoint, parameters, parseNumber, toEN, twoPoints } from '../src/transform';
+import { apply, inverse, METERS_PER_POINT, onePoint, parameters, parseNumber, toEN, twoPoints } from '../src/transform';
 import { datumLatLon, fromWgs84, toWgs84 } from '../src/crs';
 
 const near = (a: number[], b: number[], tolerance = 1e-8) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < tolerance, `${a} != ${b}`));
-test('survey and CAD represent the same point; EPSG:5513 official axes are X south/Y west', () => {
+test('survey X/Y and CAD E/N represent the same EPSG:5514 point', () => {
   const en = toEN(1043000, 742000, 'survey');
   near(en, toEN(-742000, -1043000, 'cad'));
-  near(enToCrs(en, 5513), [1043000, 742000]);
-  near(enToCrs(en, 5514), [-742000, -1043000]);
+  near(en, [-742000, -1043000]);
   assert.throws(() => toEN(-1043000, 742000, 'survey'));
   assert.throws(() => toEN(742000, -1043000, 'cad'));
 });

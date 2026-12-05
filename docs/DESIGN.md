@@ -104,6 +104,8 @@ Controls and fieldsets share gently rounded corners. Status and PDF viewport bor
 
 **The State Visibility Rule.** Keep operation results and failure text visible in the status region, with disabled actions reflecting the actual loaded page.
 
+Version 0.4.0 replaces the output-CRS select with a plain help line identifying fixed EPSG:5514. The survey/CAD input selector remains. A note immediately before GeoPDF export appears only for the regional datum operation, in the chosen language, explaining GeoLibre 3.12.0's EPSG precedence and offering permanent layers or COG. It uses the existing 1px amber note treatment, wraps in the narrow panel, and does not disable export or alter exported metadata.
+
 ## Do's and Don'ts
 
 Version 0.3.0 adds “COG for GeoLibre — EPSG:3857 (.tif)” as the default raster format, retaining the native S-JTSK GeoTIFF and PNG choices. Its label and adjacent help explicitly identify the fixed map projection, north-up resampling and applied datum conversion. Existing controls, disabled/busy states, native select, focus and theme are retained.

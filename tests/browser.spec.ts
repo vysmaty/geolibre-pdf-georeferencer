@@ -2,6 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import { fixture, signatureFixture } from './fixture';
 import { PDFDocument, PDFName, degrees, rgb } from 'pdf-lib';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { readGeoPdfPages } from '../vendor/host/upstream-georef';
 async function load(page: Page, data?: Uint8Array) {
   page.on('pageerror', error => console.error('Browser error:', error.message));
   await page.goto('/tests/harness.html');
@@ -14,6 +15,33 @@ async function setPoint(page: Page, name: string, u: string, v: string, x: strin
   await group.getByLabel('V PDF doprava').fill(u); await group.getByLabel('V PDF dolů').fill(v);
   await group.getByLabel('X — jih').fill(x); await group.getByLabel('Y — západ').fill(y);
 }
+
+test('only EPSG:5514 is offered; the regional GeoPDF note follows selection and language', async ({ page }) => {
+  await load(page);
+  await expect(page.locator('select option[value="5513"]')).toHaveCount(0);
+  await expect(page.getByText('Souřadnicový systém exportu: S-JTSK / Krovak East North — EPSG:5514 (E, N).')).toBeVisible();
+  const note = page.locator('.pg-geopdf-note');
+  await expect(note).toBeHidden();
+  await setPoint(page, 'P1', '100', '200', '1043000', '742000');
+  await page.getByLabel('Převod S-JTSK').selectOption('regional');
+  await expect(note).toContainText('GeoLibre 3.12.0');
+  await expect(note).toContainText('trvalá vrstva nebo COG');
+  const download = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Exportovat GeoPDF', exact: true }).click();
+  const file = 'test-results/regional-geopdf.pdf';
+  await (await download).saveAs(file);
+  const crs = readGeoPdfPages(new Uint8Array(await readFile(file)))[0].viewports[0].crs;
+  expect(crs.epsg).toBe(5514);
+  expect(crs.wkt).toContain('TOWGS84[589,76,480,0,0,0,0]');
+  await page.screenshot({ path: 'docs/screenshots/geopdf-regional.png', fullPage: true });
+  await page.getByLabel('Jazyk / Language').selectOption('en');
+  await expect(note).toContainText('permanent layer or COG');
+  await page.setViewportSize({ width: 390, height: 1000 });
+  await page.screenshot({ path: 'docs/screenshots/geopdf-regional-mobile.png', fullPage: true });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.getByLabel('S-JTSK to WGS84').selectOption('czech');
+  await expect(note).toBeHidden();
+});
 
 test('default COG exports render locally for one/two points, rotation and both datum operations', async ({ page }) => {
   test.setTimeout(120000);
@@ -88,8 +116,8 @@ test('permanent image layers outlive preview, PDF replacement and plugin deactiv
   })).toBe(2);
 });
 
-test('GeoTIFF and PNG exports use original S-JTSK pixels for both CRS codes and placement methods', async ({ page }) => {
-  test.setTimeout(120000); // Eight full-resolution downloads, not a single UI operation.
+test('GeoTIFF and PNG exports use original S-JTSK pixels for both placement methods in EPSG:5514', async ({ page }) => {
+  test.setTimeout(120000); // Four full-resolution downloads, not a single UI operation.
   const cases = [];
   for (const method of ['one', 'two']) {
     const document = await PDFDocument.load(await fixture());
@@ -102,18 +130,16 @@ test('GeoTIFF and PNG exports use original S-JTSK pixels for both CRS codes and 
     const datumTransform = method === 'two' ? 'regional' : 'czech';
     await page.getByLabel('Převod S-JTSK').selectOption(datumTransform);
     const dimensions = await page.locator('.pg-stage canvas').evaluate((node: HTMLCanvasElement) => ({ width: node.width, height: node.height }));
-    for (const crs of [5513, 5514]) {
-      await page.getByLabel('Souřadnicový systém exportu').selectOption(String(crs));
-      for (const format of ['tif', 'png']) {
-        await page.getByLabel('Formát rastrového exportu').selectOption(format);
-        const download = page.waitForEvent('download');
-        await page.getByRole('button', { name: 'Exportovat rastr', exact: true }).click();
-        const file = `test-results/raster-${method}-${crs}.${format === 'tif' ? 'tif' : 'zip'}`;
-        await (await download).saveAs(file);
-        await expect(page.getByRole('status')).toContainText('Rastr s georeferencí uložen');
-        cases.push({ file, method, crs, format, datumTransform, ...dimensions,
-          displayWidth: method === 'two' ? 1600 : 1160, displayHeight: method === 'two' ? 1160 : 1600 });
-      }
+    const crs = 5514;
+    for (const format of ['tif', 'png']) {
+      await page.getByLabel('Formát rastrového exportu').selectOption(format);
+      const download = page.waitForEvent('download');
+      await page.getByRole('button', { name: 'Exportovat rastr', exact: true }).click();
+      const file = `test-results/raster-${method}-${crs}.${format === 'tif' ? 'tif' : 'zip'}`;
+      await (await download).saveAs(file);
+      await expect(page.getByRole('status')).toContainText('Rastr s georeferencí uložen');
+      cases.push({ file, method, crs, format, datumTransform, ...dimensions,
+        displayWidth: method === 'two' ? 1600 : 1160, displayHeight: method === 'two' ? 1160 : 1600 });
     }
   }
   await writeFile('test-results/raster-cases.json', JSON.stringify(cases, null, 2));
@@ -155,14 +181,13 @@ test('local PDF, real vector OSNAP, map image, vector GeoPDF, notation conversio
   expect(await page.evaluate(() => (window as unknown as { testHost: { registrations: Map<string, unknown> } }).testHost.registrations.size)).toBe(0);
   await page.locator('#activate').click(); await expect(page.locator('.pg-workbench')).toBeVisible();
 });
-test('two-point fit, blank input, page switching, and 5513 export on narrow viewport', async ({ page }) => {
+test('two-point fit, blank input, page switching, and EPSG:5514 export on narrow viewport', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 1000 }); await load(page);
   await page.getByLabel('2. Způsob').selectOption('two');
   await setPoint(page, 'P1', '100', '100', '1043000', '742000');
   await setPoint(page, 'P2', '172', '100', '1043000', '741987.3');
-  await page.getByLabel('Souřadnicový systém exportu').selectOption('5513');
   const download = page.waitForEvent('download'); await page.getByRole('button', { name: 'Exportovat GeoPDF' }).click();
-  await (await download).saveAs('test-results/browser-5513.pdf');
+  await (await download).saveAs('test-results/browser-5514.pdf');
   await expect(page.getByRole('status')).toContainText('uloženo');
   await page.screenshot({ path: 'docs/screenshots/mobile.png', fullPage: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

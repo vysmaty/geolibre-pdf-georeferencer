@@ -1,6 +1,6 @@
 import { PDFArray, PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber, PDFObject, PDFStream, PDFString, degrees } from 'pdf-lib';
 import { datumLatLon, wkt, type MapDatumTransform } from './crs';
-import { apply, type Crs, type Point, type Similarity } from './transform';
+import { apply, type Point, type Similarity } from './transform';
 
 export interface PageGeometry {
   /** Actual visible box in unrotated PDF user coordinates. */
@@ -94,7 +94,7 @@ function normalizeRotation(pdf: PDFDocument, index: number, geometry: PageGeomet
 }
 
 export async function exportGeoPdf(bytes: Uint8Array, index: number, geometry: PageGeometry,
-  transform: Similarity, crs: Crs,
+  transform: Similarity,
   options: { allowInvalidatedSignatures?: boolean; mapDatumTransform?: MapDatumTransform } = {}): Promise<Uint8Array> {
   const pdf = await PDFDocument.load(bytes, { updateMetadata: false });
   if (!Number.isInteger(index) || index < 0 || index >= pdf.getPageCount()) throw new Error('Invalid page.');
@@ -115,7 +115,7 @@ export async function exportGeoPdf(bytes: Uint8Array, index: number, geometry: P
     Type: 'Viewport', Name: PDFString.of('PDF Georeferencer / S-JTSK'), BBox: [x0, y0, x1, y1],
     Measure: { Type: 'Measure', Subtype: 'GEO', Bounds: [0, 0, 1, 0, 1, 1, 0, 1],
       LPTS: [0, 0, 1, 0, 1, 1, 0, 1], GPTS: gpts,
-      GCS: { Type: 'PROJCS', EPSG: crs, WKT: PDFString.of(wkt(crs, options.mapDatumTransform)) } },
+      GCS: { Type: 'PROJCS', EPSG: 5514, WKT: PDFString.of(wkt(options.mapDatumTransform)) } },
   });
   const page = pdf.getPage(index);
   // Replace geospatial viewports on this page, retaining unrelated viewports.

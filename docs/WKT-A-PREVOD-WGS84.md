@@ -1,4 +1,6 @@
-# WKT a převod do WGS84 — 0.2.1
+# WKT a převod do WGS84
+
+Aktualizace 0.4.0: nativní exporty používají výhradně EPSG:5514. GeoLibre po PR 3763 používá stejné české parametry jako plugin; jeho aktuální omezení a ověření proti 3.12.0 popisuje [kompatibilita](GEOLIBRE-3763.md). Níže uvedený patch a jeho nasazovací příklad jsou historický podklad pro starý zdroj 3.9.0, ne návod k opravě aktuálního GeoLibre.
 
 GeoPDF již ve verzi 0.2.0 obsahovalo WKT v `/VP /Measure /GCS /WKT`, ale bez `TOWGS84`. Verze 0.2.1 přidává preferovaný převod pod `DATUM` podle volby **Převod S-JTSK do WGS84 (mapa a export)**. Výchozí český režim odpovídá EPSG:5239:
 
@@ -8,13 +10,13 @@ TOWGS84[572.213,85.334,461.94,4.9732,1.529,5.2484,3.5378]
 
 EPSG:5239 používá metodu coordinate-frame a záporné rotace. WKT1 TOWGS84 / PROJ towgs84 používá position-vector, proto se znaménka všech tří rotací obracejí. Posuny a změna měřítka se nepřevracejí. Parametry náhledu i exportu pocházejí ze společné konstanty. Regionální režim odpovídající EPSG:15965 používá `589,76,480,0,0,0,0`.
 
-Kód CRS v PDF zůstává **5514 nebo 5513**, stejně jako závěrečné `AUTHORITY` ve WKT. EPSG:5239 není kód CRS a nikde jej nenahrazuje. Původní souřadnice S-JTSK, číselné hodnoty GPTS na datu S-JTSK a obsahové proudy PDF se tímto doplněním nemění. TOWGS84 neurčuje územní rozsah a neukládá úplný popis operace EPSG; český režim volte pro Česko. Nenahrazuje přesný mřížkový převod ČÚZK.
+Kód CRS v PDF zůstává **5514**, stejně jako závěrečné `AUTHORITY` ve WKT. EPSG:5239 není kód CRS a nikde jej nenahrazuje. Původní souřadnice S-JTSK, číselné hodnoty GPTS na datu S-JTSK a obsahové proudy PDF se tímto doplněním nemění. TOWGS84 neurčuje územní rozsah a neukládá úplný popis operace EPSG; český režim volte pro Česko. Nenahrazuje přesný mřížkový převod ČÚZK.
 
-PNG ZIP obsahuje stejné WKT v PRJ a AUX.XML. GeoTIFF neměl WKT řetězec, proto dostává odpovídající standardní `GeogTOWGS84GeoKey` 2062 se sedmi hodnotami DOUBLE; projektovaný CRS GeoKey zůstává 5514/5513. GeoTIFF.js má jméno tohoto klíče v tabulce, ale jeho automatický writer vynechává typ hodnoty. Export proto dodává přímo standardní GeoKeyDirectory a GeoDoubleParams, jejichž obsah test znovu čte.
+PNG ZIP obsahuje stejné WKT v PRJ a AUX.XML. GeoTIFF neměl WKT řetězec, proto dostává odpovídající standardní `GeogTOWGS84GeoKey` 2062 se sedmi hodnotami DOUBLE; projektovaný CRS GeoKey zůstává 5514. GeoTIFF.js má jméno tohoto klíče v tabulce, ale jeho automatický writer vynechává typ hodnoty. Export proto dodává přímo standardní GeoKeyDirectory a GeoDoubleParams, jejichž obsah test znovu čte.
 
 ## Čtení v GeoLibre
 
-Ověřený nativní importér upřednostňuje EPSG definici. Samotná instalace nového PDF pluginu jej nepřepíše. V [přiloženém patchi](geolibre-geopdf-towgs84.patch) pro zdroj GeoLibre `79cc463af70049184fb8b686a673dfc9814aba96` má platné WKT s explicitním TOWGS84 přednost. Obyčejné WKT bez převodu zachovává dosavadní přednost EPSG; neplatné WKT využije EPSG jako náhradní možnost.
+Nativní importér GeoLibre 3.12.0 stále upřednostňuje EPSG definici. Pro EPSG:5514 tato definice po PR 3763 používá český převod EPSG:5239, takže pro výchozí český režim není patch potřeba. Regionální převod z vloženého WKT se však při úspěšném EPSG lookupu nadále nepoužije. Samotná instalace nového PDF pluginu jej nepřepíše. V [přiloženém patchi](geolibre-geopdf-towgs84.patch) pro zdroj GeoLibre `79cc463af70049184fb8b686a673dfc9814aba96` má platné WKT s explicitním TOWGS84 přednost. Obyčejné WKT bez převodu zachovává dosavadní přednost EPSG; neplatné WKT využije EPSG jako náhradní možnost.
 
 Patch také odděluje projekci původních GPTS od datumového převodu. Pro nativní zeměpisné souřadnice používá stejný elipsoid bez Helmertova posunu; převod do WGS84 proběhne až při umístění mapového obrazu. Tím se předejde i malému nežádoucímu průchodu přes WGS84 uvnitř Proj4js. Testy zahrnují původní OSGB, nestandardní poledník i oba systémy S-JTSK.
 
@@ -25,7 +27,7 @@ git apply geolibre-geopdf-towgs84.patch
 node --import tsx --test tests/geopdf-import.test.ts
 ```
 
-## Ověření a limity čteček
+## Historické ověření 0.2.1 a limity čteček
 
 - Plugin: 27 výpočetních/exportních testů, 9 testů v prohlížeči, 11 původních GDAL/Poppler kontrol a 8 rastrových kontrol. Beze změny zůstávají podpory vektorů, podpisového režimu a trvalých vrstev.
 - Opravený zdrojový importér: všech 33 testů `geopdf-import.test.ts` prošlo. Integrační test v pluginu čte skutečně exportované PDF, sestaví transformaci opraveným importérem a porovná mapovou polohu se zvoleným převodem. Původní importér při českém WKT a regionální EPSG definici vykazuje přibližně desetimetrový rozdíl.

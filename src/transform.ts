@@ -1,7 +1,6 @@
 /** PDF display coordinates are physical points (1/72 inch), x right, y down. */
 export type Point = [number, number];
 export type Notation = 'survey' | 'cad';
-export type Crs = 5513 | 5514;
 export interface Similarity { a: number; b: number; e: number; n: number }
 export const METERS_PER_POINT = 0.0254 / 72;
 
@@ -18,12 +17,6 @@ export function toEN(first: number, second: number, notation: Notation): Point {
   }
   if (first >= 0 || second >= 0) throw new Error('CAD E (−Y) and N (−X) must be negative in S-JTSK.');
   return [first, second];
-}
-
-/** EPSG:5513 official order = southing X, westing Y; 5514 = easting, northing. */
-export function enToCrs([e, n]: Point, crs: Crs): Point {
-  finite(e, n);
-  return crs === 5513 ? [-n, -e] : [e, n];
 }
 
 export function onePoint(source: Point, target: Point, scale: number, angle: number): Similarity {

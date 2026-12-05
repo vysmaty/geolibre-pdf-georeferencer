@@ -1,7 +1,7 @@
 {
-  "time": "2026-11-29T09:56:02.348Z",
+  "time": "2026-12-05T18:13:23.157Z",
   "url": "https://web.geolibre.app/?lat=50.08939&lon=14.433842&zoom=17.22",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "installZip": true,
   "activate": true,
   "openPdf": true,

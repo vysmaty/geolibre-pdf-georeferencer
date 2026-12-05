@@ -24,23 +24,22 @@ function run(command, args) {
   return result.stdout;
 }
 const results = [];
-for (const crs of [5513, 5514]) {
-  const file = `examples/situace-test-${crs}.pdf`;
-  const info = JSON.parse(run('gdalinfo', ['-json', file]));
-  assert.equal(info.driverShortName, 'PDF');
-  assert.equal(info.stac['proj:epsg'], crs);
-  const gt = info.geoTransform;
-  for (const [rawX, rawY] of [[60, 120], [480, 700], [300, 400]]) {
-    const dx = (rawX - 60) * 2, dy = (120 - rawY) * 2, m = 500 * 0.0254 / 72, theta = 17 * Math.PI / 180;
-    const e = -742000 + m * (Math.cos(theta) * dx - Math.sin(theta) * dy);
-    const n = -1043000 + m * (-Math.sin(theta) * dx - Math.cos(theta) * dy);
-    const expected = crs === 5514 ? [e, n] : [-n, -e];
-    const px = rawX / 600 * info.size[0], py = (840 - rawY) / 840 * info.size[1];
-    const actual = [gt[0] + px * gt[1] + py * gt[2], gt[3] + px * gt[4] + py * gt[5]];
-    const error = Math.hypot(actual[0] - expected[0], actual[1] - expected[1]);
-    assert.ok(error < 0.001, `${file}: ${error} m`);
-    results.push({ file, rawX, rawY, errorMeters: error });
-  }
+const crs = 5514;
+const file = `examples/situace-test-${crs}.pdf`;
+const plainInfo = JSON.parse(run('gdalinfo', ['-json', file]));
+assert.equal(plainInfo.driverShortName, 'PDF');
+assert.equal(plainInfo.stac['proj:epsg'], crs);
+const plainGt = plainInfo.geoTransform;
+for (const [rawX, rawY] of [[60, 120], [480, 700], [300, 400]]) {
+  const dx = (rawX - 60) * 2, dy = (120 - rawY) * 2, m = 500 * 0.0254 / 72, theta = 17 * Math.PI / 180;
+  const e = -742000 + m * (Math.cos(theta) * dx - Math.sin(theta) * dy);
+  const n = -1043000 + m * (-Math.sin(theta) * dx - Math.cos(theta) * dy);
+  const expected = [e, n];
+  const px = rawX / 600 * plainInfo.size[0], py = (840 - rawY) / 840 * plainInfo.size[1];
+  const actual = [plainGt[0] + px * plainGt[1] + py * plainGt[2], plainGt[3] + px * plainGt[4] + py * plainGt[5]];
+  const error = Math.hypot(actual[0] - expected[0], actual[1] - expected[1]);
+  assert.ok(error < 0.001, `${file}: ${error} m`);
+  results.push({ file, rawX, rawY, errorMeters: error });
 }
 const rotated = 'examples/situace-rotated-georef.pdf';
 const info = JSON.parse(run('gdalinfo', ['-json', rotated]));

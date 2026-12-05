@@ -1,5 +1,17 @@
 # Evidence ověření
 
+## Verze 0.4.0 — 5. 12. 2026
+
+Aktuální sada má 31 výpočetních/exportních testů a 11 prohlížečových scénářů. EPSG:5513 bylo odstraněno z rozhraní, exportních funkcí i aktuálních příkladů; oba vstupní zápisy zůstávají. Tři nové integrační testy používají nezměněné zdroje GeoLibre 3.12.0 po PR 3763 včetně skutečného EPSG resolveru a datumové tabulky. [Rozsah a zbývající omezení](GEOLIBRE-3763.md).
+
+Prohlížeč ověřuje také přepínání regionálního upozornění v obou jazycích, jeho skrytí v českém režimu, zachování skutečně vybraného TOWGS84 v GeoPDF a úzký panel bez vodorovného přetékání. Aktuální rastrová sada obsahuje čtyři kombinace dvou metod a dvou formátů v EPSG:5514, s Rotate, CropBox a UserUnit. Nezávislé reporty po opakovaném běhu popisují pouze současné podporované exporty.
+
+Následující oddíly zachycují historický rozsah starších verzí; uvedené počty a dřívější podpora druhého CRS nepopisují verzi 0.4.0.
+
+Opakované nezávislé ověření 0.4.0: 8 GDAL/Poppler kontrol souřadnic a shodného vzhledu GeoPDF, 4 rastrové exporty, 5 datumových definic a 2 plné COG kontroly. Reporty: [GeoPDF](native-check-result.json), [rastry](raster-check-result.json), [datumové převody](datum-check-result.json), [COG](cog-check-result.json).
+
+Finální ZIP 0.4.0 byl 5. 12. 2026 nainstalován do skutečné webové aplikace GeoLibre. Opět prošly GeoPDF export, COG export a zpětné čtení WASM enginem, dvě trvalé vrstvy, krytí, pořadí, změna podkladu a uložení/otevření projektu s vypnutým PDF pluginem. [Aktuální report](host-smoke-result.json).
+
 ## Rozšíření 0.3.0
 
 28 výpočetních/exportních testů a 10 prohlížečových scénářů. Nový test COG používá skutečný `cog-tiler-wasm` 0.6.0 a whitebox-wasm 0.7.4, ověřuje černý/barevný terč, transparentní okolí a přehledy. Výchozí COG je severní EPSG:3857 s NaN mimo PDF; původní S-JTSK exporty jsou zachovány. `cog-check.mjs` ověřuje dva plné prohlížečové exporty přísným GDAL validátorem (`full_check=True`, nulové chyby i varování) a kontroluje černé terče přes WASM na známých WGS84 polohách. Výsledek: [cog-check-result.json](cog-check-result.json).

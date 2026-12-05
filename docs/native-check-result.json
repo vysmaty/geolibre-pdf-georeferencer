@@ -1,25 +1,7 @@
 {
   "gdal": "GDAL 3.13.3 \"Iowa City\", released 2026/08/13",
-  "time": "2026-11-29T09:55:52.255Z",
+  "time": "2026-12-05T18:10:39.318Z",
   "results": [
-    {
-      "file": "examples/situace-test-5513.pdf",
-      "rawX": 60,
-      "rawY": 120,
-      "errorMeters": 2.5619055706009426e-7
-    },
-    {
-      "file": "examples/situace-test-5513.pdf",
-      "rawX": 480,
-      "rawY": 700,
-      "errorMeters": 2.5866774586786953e-7
-    },
-    {
-      "file": "examples/situace-test-5513.pdf",
-      "rawX": 300,
-      "rawY": 400,
-      "errorMeters": 2.573622353414807e-7
-    },
     {
       "file": "examples/situace-test-5514.pdf",
       "rawX": 60,

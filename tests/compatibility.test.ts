@@ -14,16 +14,14 @@ test('unmodified GeoLibre GeoPDF reader recovers all original ground coordinates
   const box: [number, number, number, number] = [10, 20, 590, 820];
   const pdfToDisplay = (x: number, y: number): Point => [(x - 10) * 2, (820 - y) * 2];
   const datumToEN = proj4('+proj=longlat +ellps=bessel', KROVAK);
-  for (const crs of [5513, 5514] as const) {
-    const output = await exportGeoPdf(await fixture(), 0, { box, pdfToDisplay }, t, crs);
-    const pages = readGeoPdfPages(output);
-    assert.equal(pages[0].viewports[0].crs.epsg, crs);
-    const fitted = fitViewportTransform(pages[0].viewports[0], (lat, lon) => datumToEN.forward([lon, lat]) as Point)!;
-    for (const [x, y] of [[10, 20], [300, 420], [590, 820]]) {
-      const ground = apply(t, pdfToDisplay(x, y));
-      const recovered = applyUserToCrs(fitted, x, y);
-      assert.ok(Math.hypot(recovered[0] - ground[0], recovered[1] - ground[1]) < 0.0001);
-    }
+  const output = await exportGeoPdf(await fixture(), 0, { box, pdfToDisplay }, t);
+  const pages = readGeoPdfPages(output);
+  assert.equal(pages[0].viewports[0].crs.epsg, 5514);
+  const fitted = fitViewportTransform(pages[0].viewports[0], (lat, lon) => datumToEN.forward([lon, lat]) as Point)!;
+  for (const [x, y] of [[10, 20], [300, 420], [590, 820]]) {
+    const ground = apply(t, pdfToDisplay(x, y));
+    const recovered = applyUserToCrs(fitted, x, y);
+    assert.ok(Math.hypot(recovered[0] - ground[0], recovered[1] - ground[1]) < 0.0001);
   }
 });
 test('release ZIP satisfies the unmodified GeoLibre ZIP loader', async () => {

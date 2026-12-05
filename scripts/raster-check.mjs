@@ -37,7 +37,7 @@ for (const c of cases) {
   for (const [u, v] of [[0, 0], [100, 200], [400, 500], [c.displayWidth, c.displayHeight], [c.displayWidth / 2, c.displayHeight / 2]]) {
     const e = -742000 + a * (u - 100) + b * (v - 200);
     const n = -1043000 + b * (u - 100) - a * (v - 200);
-    const expected = c.crs === 5514 ? [e, n] : [-n, -e];
+    const expected = [e, n];
     const col = u / c.displayWidth * c.width, row = v / c.displayHeight * c.height, gt = info.geoTransform;
     const actual = [gt[0] + col * gt[1] + row * gt[2], gt[3] + col * gt[4] + row * gt[5]];
     const error = Math.hypot(actual[0] - expected[0], actual[1] - expected[1]);
@@ -50,6 +50,6 @@ for (const c of cases) {
   else checksums.set(key, sum);
   results.push({ ...c, maxErrorMeters, pixelChecksums: sum, epsg: info.stac['proj:epsg'] });
 }
-assert.equal(results.length, 8);
+assert.equal(results.length, 4);
 await writeFile(resolve(root, 'docs/raster-check-result.json'), JSON.stringify({ time: new Date().toISOString(), results }, null, 2));
 console.log(`PASS: ${results.length} independent GDAL raster checks (CRS, rotation, control points, pixel colours and alpha).`);

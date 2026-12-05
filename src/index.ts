@@ -14,7 +14,7 @@ function verifyHost(app: GeoLibreAppAPI): void {
   if (!app.getMap!()) throw new Error('PDF Georeferencer requires the MapLibre renderer.');
 }
 export const plugin: GeoLibrePlugin = {
-  id: ID, name: 'PDF Georeferencer', version: '0.3.0', engines: ['maplibre'],
+  id: ID, name: 'PDF Georeferencer', version: '0.4.0', engines: ['maplibre'],
   activate(app) {
     verifyHost(app);
     disposePanel = app.registerRightPanel!({ id: ID, title: 'PDF Georeferencer', dock: 'replace-style',

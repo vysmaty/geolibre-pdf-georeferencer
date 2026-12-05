@@ -2,6 +2,8 @@
 
 Analýza provedena 24. 11. 2026. Vychází z konkrétních zdrojů, nikoli z tvrzení předchozí konverzace.
 
+**Aktualizace 0.4.0:** následující rozbor je historická analýza MVP. Aktuální plugin podporuje u nativních exportů pouze EPSG:5514, oba vstupní zápisy zůstávají. Opravu GeoLibre PR 3763 a aktuální testy proti 3.12.0 popisuje [GEOLIBRE-3763.md](GEOLIBRE-3763.md).
+
 **Aktualizace 0.1.1:** následující rozbor popisuje původní MVP 0.1.0. Po nahlášení souhlasného posunu byl výchozí mapový převod pro Česko změněn z EPSG:15965 na EPSG:5239; regionální převod zůstal výslovnou volbou. Aktuální rozhodnutí, testy a omezení: [OPRAVA-POSUNU.md](OPRAVA-POSUNU.md). Nativní geometrie a metadata S-JTSK se touto změnou nemění.
 
 **Aktualizace 0.1.2:** prázdná podpisová pole již nejsou považována za podpis; vyplněné podpisové záznamy vyžadují samostatný export označené upravené kopie, kterou původní podpis neověřuje. Viz [PODPISY-A-EXPORT.md](PODPISY-A-EXPORT.md). Původní obecné odmítnutí všech podpisových polí popsané v MVP je tímto nahrazeno.

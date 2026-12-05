@@ -37,5 +37,34 @@
       "upstream": "LICENSE",
       "sha256": "8c1ec2eadbee4b5a632b49679a177e02ed980079435a73449045aca3f2e7651e"
     }
-  ]
+  ],
+  "compatibility": {
+    "repository": "https://github.com/opengeos/GeoLibre",
+    "ref": "v3.12.0",
+    "commit": "ac77a5b39058dde39012851b08c488bc73f477a5",
+    "pullRequest": 3763,
+    "note": "Unmodified source copies. The test-only @geolibre/core path alias resolves to upstream-datum-shift.ts; type-only ./georef imports use the existing shared interface.",
+    "files": [
+      {
+        "local": "vendor/host/upstream-crs.ts",
+        "upstream": "apps/geolibre-desktop/src/lib/geopdf/crs.ts",
+        "sha256": "ed1dbdf4cd82c09a46c64c75eb9f8bc9525fb0ddefceccba92dbdfe3cc93e2d1"
+      },
+      {
+        "local": "vendor/host/upstream-georef.ts",
+        "upstream": "apps/geolibre-desktop/src/lib/geopdf/georef.ts",
+        "sha256": "4b3cdd1b0c9b2201848cc4d9cda6a1ded31b79f8190568e7e2b4deb98bda92a6"
+      },
+      {
+        "local": "vendor/host/upstream-datum-shift.ts",
+        "upstream": "packages/core/src/datum-shift.ts",
+        "sha256": "e2d69da93b80e5f2e2688d9c102b1dae08ceec2220cf3b3c364e54e903f7b2db"
+      },
+      {
+        "local": "vendor/host/upstream-epsg-proj4.ts",
+        "upstream": "packages/map/src/epsg-proj4.ts",
+        "sha256": "78e82b3b45b303caa5509827d159b76be0f5e45e9269d60fb6691cfa10a6504d"
+      }
+    ]
+  }
 }
